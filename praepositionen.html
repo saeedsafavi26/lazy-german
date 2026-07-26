@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verben mit Präpositionen</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .header {
+            max-width: 1060px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            font-size: 1.4em;
+            color: #e67e22;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+
+        .back-link:hover { transform: translateX(-3px); }
+
+        h1 {
+            color: #222;
+            font-size: 1.6em;
+        }
+
+        .controls {
+            max-width: 1060px;
+            margin: 0 auto 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 160px;
+            padding: 10px 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #search:focus { border-color: #e67e22; }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-verify { background: #e67e22; color: #fff; }
+        .btn-verify:hover { background: #d35400; }
+
+        .btn-random { background: #f0ad4e; color: #fff; }
+        .btn-random:hover { background: #d9963a; }
+
+        .btn-errors { background: #e74c3c; color: #fff; }
+        .btn-errors:hover { background: #c0392b; }
+        .btn-errors.active { background: #962d22; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+
+        .btn-reset { background: #95a5a6; color: #fff; }
+        .btn-reset:hover { background: #7f8c8d; }
+
+        .btn-quiz { background: #8e44ad; color: #fff; }
+        .btn-quiz:hover { background: #732d91; }
+
+        .filters {
+            max-width: 1060px;
+            margin: 0 auto 12px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #555;
+            margin-right: 2px;
+        }
+
+        #caseFilter {
+            padding: 8px 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        #caseFilter:focus { border-color: #e67e22; }
+
+        .checkbox-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-weight: 400;
+            padding: 6px 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .checkbox-group label:has(input:checked) {
+            border-color: #e67e22;
+            background: #fef0e0;
+        }
+
+        .checkbox-group input { cursor: pointer; }
+
+        .score-bar {
+            max-width: 1060px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .score-bar .progress-track {
+            flex: 1;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .score-bar .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.4s, background 0.4s;
+            width: 0;
+        }
+
+        .score-bar .stats { white-space: nowrap; }
+
+        .table-wrapper {
+            max-width: 1060px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            background: #e67e22;
+            color: #fff;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tbody tr { border-bottom: 1px solid #eee; }
+        tbody tr:nth-child(even) { background: #f9f9f9; }
+
+        td { padding: 10px 14px; vertical-align: top; }
+        td:nth-child(1) { font-weight: 600; }
+
+        .input-cell { min-width: 120px; }
+
+        .answer-wrapper { position: relative; }
+
+        .answer-wrapper input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        .answer-wrapper input:focus { border-color: #e67e22; }
+
+        .answer-wrapper input.correct {
+            border-color: #27ae60;
+            background: #eafaf1;
+            color: #1e8449;
+        }
+
+        .answer-wrapper input.wrong {
+            border-color: #e74c3c;
+            background: #fdedec;
+            color: #c0392b;
+        }
+
+        .correction {
+            display: none;
+            margin-top: 4px;
+            font-size: 13px;
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .correction.visible { display: block; }
+
+        .history-dots {
+            display: none;
+            margin-top: 4px;
+            font-size: 0;
+        }
+
+        .history-dots.visible { display: flex; gap: 3px; }
+
+        .history-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .history-dot.correct { background: #27ae60; }
+        .history-dot.wrong { background: #e74c3c; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-akk { background: #cce5ff; color: #004085; }
+        .badge-dat { background: #f8d7da; color: #721c24; }
+        .badge-nom { background: #d4edda; color: #155724; }
+
+        .example-text {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .example-text.visible { color: #555; }
+
+        @media (max-width: 700px) {
+            td, th { padding: 8px 6px; font-size: 13px; }
+            .answer-wrapper input { padding: 6px 8px; font-size: 13px; }
+            button { padding: 8px 12px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">&larr;</a>
+        <h1>Verben mit Präpositionen</h1>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="search" placeholder="Verben suchen...">
+        <button class="btn-quiz" id="btnQuiz">Quiz (10)</button>
+        <button class="btn-random" id="btnRandom">Zufällig</button>
+        <button class="btn-errors" id="btnErrors">Nur Fehler</button>
+        <button class="btn-verify" id="btnVerify">Überprüfen</button>
+        <button class="btn-reset" id="btnReset">Zurücksetzen</button>
+    </div>
+
+    <div class="filters">
+        <div class="filter-group">
+            <label for="caseFilter">Kasus:</label>
+            <select id="caseFilter">
+                <option value="all">Alle</option>
+                <option value="Akk">Akkusativ</option>
+                <option value="Dat">Dativ</option>
+                <option value="Nom">Nominativ</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Typ:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="type-filter" value="s." checked> reflexiv</label>
+                <label><input type="checkbox" class="type-filter" value="obj" checked> mit Objekt</label>
+                <label><input type="checkbox" class="type-filter" value="plain" checked> einfach</label>
+            </div>
+        </div>
+        <span class="count" id="count"></span>
+    </div>
+
+    <div class="score-bar" id="scoreBar" style="display:none;">
+        <span class="stats" id="stats"></span>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span id="percentage"></span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Verb</th>
+                    <th>Präposition</th>
+                    <th>Kasus</th>
+                    <th>Beispiel</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+
+    <script src="verben-praep.js"></script>
+    <script>
+        const STORAGE_KEY = "germanPraepErrors";
+        const tbody = document.getElementById("tbody");
+        const searchInput = document.getElementById("search");
+        const caseFilter = document.getElementById("caseFilter");
+        const typeCheckboxes = document.querySelectorAll(".type-filter");
+        const countEl = document.getElementById("count");
+        const scoreBar = document.getElementById("scoreBar");
+        const stats = document.getElementById("stats");
+        const progressFill = document.getElementById("progressFill");
+        const percentageEl = document.getElementById("percentage");
+        const btnVerify = document.getElementById("btnVerify");
+        const btnRandom = document.getElementById("btnRandom");
+        const btnErrors = document.getElementById("btnErrors");
+        const btnReset = document.getElementById("btnReset");
+        const btnQuiz = document.getElementById("btnQuiz");
+
+        let currentList = [...verbenMitPraep];
+        let quizMode = false;
+        let errorsOnly = false;
+        let verified = false;
+
+        function verbKey(v) { return v[0] + " " + v[1]; }
+
+        function verbType(v) {
+            const verb = v[0];
+            if (verb.startsWith("s.") || verb.startsWith("(s.)") || verb.startsWith("sich")) return "s.";
+            if (verb.startsWith("etw") || verb.startsWith("jdn") || verb.startsWith("jdm")) return "obj";
+            return "plain";
+        }
+
+        function loadHistory() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (!stored) return {};
+                const data = JSON.parse(stored);
+                for (const key in data) {
+                    if (typeof data[key] === "number") {
+                        data[key] = Array(Math.min(data[key], 5)).fill(false);
+                    }
+                }
+                return data;
+            } catch { return {}; }
+        }
+
+        function saveHistory(history) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        }
+
+        function pushResult(history, key, correct) {
+            if (!history[key]) history[key] = [];
+            history[key].push(correct);
+            if (history[key].length > 5) history[key] = history[key].slice(-5);
+        }
+
+        function hasRecentErrors(history, key) {
+            return history[key] && history[key].some(r => !r);
+        }
+
+        function historyDotsHtml(history, key) {
+            const arr = history[key];
+            if (!arr || arr.length === 0) return "";
+            const dots = arr.map(r =>
+                `<span class="history-dot ${r ? "correct" : "wrong"}"></span>`
+            ).join("");
+            return `<div class="history-dots visible">${dots}</div>`;
+        }
+
+        function normalize(str) {
+            return str.trim().toLowerCase().replace(/\s+/g, " ");
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function getSelectedTypes() {
+            return [...typeCheckboxes].filter(cb => cb.checked).map(cb => cb.value);
+        }
+
+        function getFilteredList() {
+            const q = searchInput.value.toLowerCase();
+            const kasus = caseFilter.value;
+            const types = getSelectedTypes();
+
+            let base = errorsOnly
+                ? verbenMitPraep.filter(v => hasRecentErrors(loadHistory(), verbKey(v)))
+                : currentList;
+
+            return base.filter(v => {
+                if (kasus !== "all" && v[2] !== kasus) return false;
+                if (!types.includes(verbType(v))) return false;
+                if (q && !v.some(f => f.toLowerCase().includes(q))) return false;
+                return true;
+            });
+        }
+
+        function render(list) {
+            verified = false;
+            scoreBar.style.display = "none";
+            const history = loadHistory();
+
+            countEl.textContent = `${list.length} Verben`;
+
+            tbody.innerHTML = list.map((v, i) => {
+                const key = verbKey(v);
+                return `<tr data-key="${key}" data-prep="${v[1]}" data-case="${v[2]}" data-example="${v[3].replace(/"/g, '&quot;')}">
+                    <td>${v[0]}</td>
+                    <td class="input-cell">
+                        <div class="answer-wrapper">
+                            <input type="text" class="inp-prep" placeholder="Präposition…" autocomplete="off">
+                            <div class="correction" id="corr-prep-${i}"></div>
+                        </div>
+                    </td>
+                    <td class="input-cell">
+                        <div class="answer-wrapper">
+                            <input type="text" class="inp-case" placeholder="Akk / Dat / Nom" autocomplete="off">
+                            <div class="correction" id="corr-case-${i}"></div>
+                            ${historyDotsHtml(history, key)}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="example-text" id="example-${i}">${v[3]}</div>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function verify() {
+            if (verified) return;
+            verified = true;
+            const history = loadHistory();
+            const rows = tbody.querySelectorAll("tr");
+            let total = 0, correct = 0;
+
+            rows.forEach((row, i) => {
+                const key = row.dataset.key;
+                const expectedPrep = row.dataset.prep;
+                const expectedCase = row.dataset.case;
+                const inpPrep = row.querySelector(".inp-prep");
+                const inpCase = row.querySelector(".inp-case");
+                const corrPrep = document.getElementById(`corr-prep-${i}`);
+                const corrCase = document.getElementById(`corr-case-${i}`);
+                const exampleEl = document.getElementById(`example-${i}`);
+                const prepVal = inpPrep.value.trim();
+                const caseVal = inpCase.value.trim();
+
+                if (!prepVal && !caseVal) return;
+
+                let verbWrong = false;
+
+                if (prepVal) {
+                    total++;
+                    if (normalize(prepVal) === normalize(expectedPrep)) {
+                        inpPrep.classList.add("correct");
+                        correct++;
+                    } else {
+                        inpPrep.classList.add("wrong");
+                        corrPrep.textContent = "✓ " + expectedPrep;
+                        corrPrep.classList.add("visible");
+                        verbWrong = true;
+                    }
+                    inpPrep.readOnly = true;
+                }
+
+                if (caseVal) {
+                    total++;
+                    const normCase = normalize(caseVal);
+                    const normExpected = normalize(expectedCase);
+                    const aliases = {
+                        "akkusativ": "akk", "accusative": "akk", "akk": "akk", "a": "akk",
+                        "dativ": "dat", "dative": "dat", "dat": "dat", "d": "dat",
+                        "nominativ": "nom", "nominative": "nom", "nom": "nom", "n": "nom"
+                    };
+                    const userCase = aliases[normCase] || normCase;
+                    const expCase = aliases[normExpected] || normExpected;
+
+                    if (userCase === expCase) {
+                        inpCase.classList.add("correct");
+                        correct++;
+                    } else {
+                        inpCase.classList.add("wrong");
+                        corrCase.textContent = "✓ " + expectedCase;
+                        corrCase.classList.add("visible");
+                        verbWrong = true;
+                    }
+                    inpCase.readOnly = true;
+                }
+
+                exampleEl.classList.add("visible");
+
+                pushResult(history, key, !verbWrong);
+            });
+
+            saveHistory(history);
+
+            if (total > 0) {
+                const pct = Math.round((correct / total) * 100);
+                scoreBar.style.display = "flex";
+                stats.textContent = `${correct} / ${total} richtig`;
+                percentageEl.textContent = `${pct}%`;
+                progressFill.style.width = `${pct}%`;
+                progressFill.style.background = pct >= 80 ? "#27ae60" : pct >= 50 ? "#f0ad4e" : "#e74c3c";
+            }
+        }
+
+        function applyFilters() { render(getFilteredList()); }
+
+        btnVerify.addEventListener("click", verify);
+
+        btnRandom.addEventListener("click", () => {
+            const hist = loadHistory();
+            currentList = shuffle(
+                errorsOnly
+                    ? verbenMitPraep.filter(v => hasRecentErrors(hist, verbKey(v)))
+                    : [...verbenMitPraep]
+            );
+            applyFilters();
+        });
+
+        btnErrors.addEventListener("click", () => {
+            errorsOnly = !errorsOnly;
+            btnErrors.classList.toggle("active", errorsOnly);
+            if (errorsOnly) {
+                const hist = loadHistory();
+                const errorVerbs = verbenMitPraep.filter(v => hasRecentErrors(hist, verbKey(v)));
+                if (errorVerbs.length === 0) {
+                    btnErrors.classList.remove("active");
+                    errorsOnly = false;
+                    alert("Noch keine Fehler! Übe zuerst einige Verben.");
+                    return;
+                }
+                currentList = errorVerbs;
+            } else {
+                currentList = [...verbenMitPraep];
+            }
+            searchInput.value = "";
+            applyFilters();
+        });
+
+        btnReset.addEventListener("click", () => {
+            if (errorsOnly) {
+                const hist = loadHistory();
+                currentList = verbenMitPraep.filter(v => hasRecentErrors(hist, verbKey(v)));
+            }
+            applyFilters();
+        });
+
+        btnQuiz.addEventListener("click", () => {
+            quizMode = true;
+            const pool = getFilteredList();
+            const picked = shuffle(pool).slice(0, 10);
+            render(picked);
+        });
+
+        searchInput.addEventListener("input", () => { quizMode = false; applyFilters(); });
+        caseFilter.addEventListener("change", () => { quizMode = false; applyFilters(); });
+        typeCheckboxes.forEach(cb => cb.addEventListener("change", () => { quizMode = false; applyFilters(); }));
+
+        render(currentList);
+    </script>
+</body>
+</html>
