@@ -100,23 +100,78 @@
             gap: 6px;
         }
 
-        .filter-group label {
+        .filter-group > label {
             font-weight: 600;
             color: #555;
             margin-right: 2px;
         }
 
-        #levelFilter {
-            padding: 8px 10px;
+        .multi-select {
+            position: relative;
+        }
+
+        .multi-select-toggle {
+            padding: 8px 28px 8px 10px;
             border: 2px solid #ddd;
             border-radius: 8px;
             font-size: 14px;
-            outline: none;
             background: #fff;
             cursor: pointer;
+            user-select: none;
+            min-width: 80px;
+            appearance: none;
         }
 
-        #levelFilter:focus { border-color: #4a90d9; }
+        .multi-select-toggle::after {
+            content: "▾";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #888;
+        }
+
+        .multi-select.open .multi-select-toggle {
+            border-color: #4a90d9;
+        }
+
+        .multi-select-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            z-index: 100;
+            min-width: 100%;
+            padding: 4px 0;
+        }
+
+        .multi-select.open .multi-select-dropdown {
+            display: block;
+        }
+
+        .multi-select-dropdown label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: 400;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .multi-select-dropdown label:hover {
+            background: #f0f4f8;
+        }
+
+        .multi-select-dropdown input {
+            cursor: pointer;
+        }
 
         .checkbox-group {
             display: flex;
@@ -299,20 +354,22 @@
 
     <div class="filters">
         <div class="filter-group">
-            <label for="levelFilter">Stufe:</label>
-            <select id="levelFilter">
-                <option value="all">Alle</option>
-                <option value="A1">A1</option>
-                <option value="A2">A2</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-            </select>
+            <label>Stufe:</label>
+            <div class="multi-select" id="levelSelect">
+                <div class="multi-select-toggle" id="levelToggle">Alle</div>
+                <div class="multi-select-dropdown">
+                    <label><input type="checkbox" value="A1" checked> A1</label>
+                    <label><input type="checkbox" value="A2" checked> A2</label>
+                    <label><input type="checkbox" value="B1" checked> B1</label>
+                    <label><input type="checkbox" value="B2" checked> B2</label>
+                    <label><input type="checkbox" value="C1" checked> C1</label>
+                    <label><input type="checkbox" value="C2" checked> C2</label>
+                </div>
+            </div>
         </div>
         <div class="filter-group">
             <label>Typ:</label>
-            <div class="checkbox-group">
+            <div class="checkbox-group" id="typeCheckboxes">
                 <label><input type="checkbox" value="stark" checked> stark</label>
                 <label><input type="checkbox" value="schwach" checked> schwach</label>
                 <label><input type="checkbox" value="gemischt" checked> gemischt</label>
@@ -345,13 +402,16 @@
         </table>
     </div>
 
-    <script src="verben-vergangenheit.js"></script>
+    <script src="artifacts/verben-vergangenheit.js"></script>
     <script>
         const STORAGE_KEY = "germanVerbErrors";
         const tbody = document.getElementById("tbody");
         const searchInput = document.getElementById("search");
-        const levelFilter = document.getElementById("levelFilter");
-        const typeCheckboxes = document.querySelectorAll(".checkbox-group input");
+        const levelSelect = document.getElementById("levelSelect");
+        const levelToggle = document.getElementById("levelToggle");
+        const levelCheckboxes = levelSelect.querySelectorAll("input");
+        const ALL_LEVELS = [...levelCheckboxes].map(cb => cb.value);
+        const typeCheckboxes = document.querySelectorAll("#typeCheckboxes input");
         const countEl = document.getElementById("count");
         const scoreBar = document.getElementById("scoreBar");
         const stats = document.getElementById("stats");
@@ -422,9 +482,28 @@
             return [...typeCheckboxes].filter(cb => cb.checked).map(cb => cb.value);
         }
 
+        function getSelectedLevels() {
+            return [...levelCheckboxes].filter(cb => cb.checked).map(cb => cb.value);
+        }
+
+        function updateLevelLabel() {
+            const sel = getSelectedLevels();
+            if (sel.length === 0) levelToggle.textContent = "Keine";
+            else if (sel.length === ALL_LEVELS.length) levelToggle.textContent = "Alle";
+            else levelToggle.textContent = sel.join(", ");
+        }
+
+        levelToggle.addEventListener("click", () => {
+            levelSelect.classList.toggle("open");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!levelSelect.contains(e.target)) levelSelect.classList.remove("open");
+        });
+
         function getFilteredList() {
             const q = searchInput.value.toLowerCase();
-            const level = levelFilter.value;
+            const levels = getSelectedLevels();
             const types = getSelectedTypes();
 
             let base = errorsOnly
@@ -432,7 +511,7 @@
                 : currentList;
 
             let filtered = base.filter(v => {
-                if (level !== "all" && v[4] !== level) return false;
+                if (!levels.includes(v[4])) return false;
                 if (!types.includes(v[5])) return false;
                 if (q && !v.some(f => f.toLowerCase().includes(q))) return false;
                 return true;
@@ -592,7 +671,7 @@
         });
 
         searchInput.addEventListener("input", () => { quizMode = false; applyFilters(); });
-        levelFilter.addEventListener("change", () => { quizMode = false; applyFilters(); });
+        levelCheckboxes.forEach(cb => cb.addEventListener("change", () => { quizMode = false; updateLevelLabel(); applyFilters(); }));
         typeCheckboxes.forEach(cb => cb.addEventListener("change", () => { quizMode = false; applyFilters(); }));
 
         render(currentList);

@@ -100,23 +100,78 @@
             gap: 6px;
         }
 
-        .filter-group label {
+        .filter-group > label {
             font-weight: 600;
             color: #555;
             margin-right: 2px;
         }
 
-        #caseFilter {
-            padding: 8px 10px;
+        .multi-select {
+            position: relative;
+        }
+
+        .multi-select-toggle {
+            padding: 8px 28px 8px 10px;
             border: 2px solid #ddd;
             border-radius: 8px;
             font-size: 14px;
-            outline: none;
             background: #fff;
             cursor: pointer;
+            user-select: none;
+            min-width: 80px;
+            appearance: none;
         }
 
-        #caseFilter:focus { border-color: #e67e22; }
+        .multi-select-toggle::after {
+            content: "▾";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #888;
+        }
+
+        .multi-select.open .multi-select-toggle {
+            border-color: #e67e22;
+        }
+
+        .multi-select-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            z-index: 100;
+            min-width: 100%;
+            padding: 4px 0;
+        }
+
+        .multi-select.open .multi-select-dropdown {
+            display: block;
+        }
+
+        .multi-select-dropdown label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: 400;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .multi-select-dropdown label:hover {
+            background: #f0f4f8;
+        }
+
+        .multi-select-dropdown input {
+            cursor: pointer;
+        }
 
         .checkbox-group {
             display: flex;
@@ -300,13 +355,15 @@
 
     <div class="filters">
         <div class="filter-group">
-            <label for="caseFilter">Kasus:</label>
-            <select id="caseFilter">
-                <option value="all">Alle</option>
-                <option value="Akk">Akkusativ</option>
-                <option value="Dat">Dativ</option>
-                <option value="Nom">Nominativ</option>
-            </select>
+            <label>Kasus:</label>
+            <div class="multi-select" id="caseSelect">
+                <div class="multi-select-toggle" id="caseToggle">Alle</div>
+                <div class="multi-select-dropdown">
+                    <label><input type="checkbox" value="Akk" checked> Akkusativ</label>
+                    <label><input type="checkbox" value="Dat" checked> Dativ</label>
+                    <label><input type="checkbox" value="Nom" checked> Nominativ</label>
+                </div>
+            </div>
         </div>
         <div class="filter-group">
             <label>Typ:</label>
@@ -341,12 +398,15 @@
         </table>
     </div>
 
-    <script src="verben-praep.js"></script>
+    <script src="artifacts/verben-praep.js"></script>
     <script>
         const STORAGE_KEY = "germanPraepErrors";
         const tbody = document.getElementById("tbody");
         const searchInput = document.getElementById("search");
-        const caseFilter = document.getElementById("caseFilter");
+        const caseSelect = document.getElementById("caseSelect");
+        const caseToggle = document.getElementById("caseToggle");
+        const caseCheckboxes = caseSelect.querySelectorAll("input");
+        const ALL_CASES = [...caseCheckboxes].map(cb => cb.value);
         const typeCheckboxes = document.querySelectorAll(".type-filter");
         const countEl = document.getElementById("count");
         const scoreBar = document.getElementById("scoreBar");
@@ -427,9 +487,28 @@
             return [...typeCheckboxes].filter(cb => cb.checked).map(cb => cb.value);
         }
 
+        function getSelectedCases() {
+            return [...caseCheckboxes].filter(cb => cb.checked).map(cb => cb.value);
+        }
+
+        function updateCaseLabel() {
+            const sel = getSelectedCases();
+            if (sel.length === 0) caseToggle.textContent = "Keine";
+            else if (sel.length === ALL_CASES.length) caseToggle.textContent = "Alle";
+            else caseToggle.textContent = sel.join(", ");
+        }
+
+        caseToggle.addEventListener("click", () => {
+            caseSelect.classList.toggle("open");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!caseSelect.contains(e.target)) caseSelect.classList.remove("open");
+        });
+
         function getFilteredList() {
             const q = searchInput.value.toLowerCase();
-            const kasus = caseFilter.value;
+            const cases = getSelectedCases();
             const types = getSelectedTypes();
 
             let base = errorsOnly
@@ -437,7 +516,7 @@
                 : currentList;
 
             return base.filter(v => {
-                if (kasus !== "all" && v[2] !== kasus) return false;
+                if (!cases.includes(v[2])) return false;
                 if (!types.includes(verbType(v))) return false;
                 if (q && !v.some(f => f.toLowerCase().includes(q))) return false;
                 return true;
@@ -603,7 +682,7 @@
         });
 
         searchInput.addEventListener("input", () => { quizMode = false; applyFilters(); });
-        caseFilter.addEventListener("change", () => { quizMode = false; applyFilters(); });
+        caseCheckboxes.forEach(cb => cb.addEventListener("change", () => { quizMode = false; updateCaseLabel(); applyFilters(); }));
         typeCheckboxes.forEach(cb => cb.addEventListener("change", () => { quizMode = false; applyFilters(); }));
 
         render(currentList);

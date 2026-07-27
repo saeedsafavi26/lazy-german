@@ -19,7 +19,13 @@ A German language learning tool built with plain HTML/JS/CSS. No frameworks.
 - Example sentences revealed after verification
 - Filters: case (Akk/Dat/Nom), type (reflexiv/mit Objekt/einfach), search
 
-### Shared Features (both pages)
+### Nomen (Nouns with Articles and Plurals Quiz)
+- 2979 nouns: given the English word, type the German translation with correct Artikel and plural form
+- Artikel column (Der/Die/Das) hidden during quiz, revealed on verification
+- Nouns without a plural form show "kein Plural" instead of an input field
+- Score bar with percentage
+
+### Shared Features (all pages)
 - **Quiz mode** — "Quiz (10)" button picks 10 random items from your current filters for a quick test
 - **Answer history** — last 5 attempts per verb are saved in LocalStorage and shown as colored dots (green = correct, red = wrong)
 - **Error filter** — "Nur Fehler" mode shows only verbs with at least one wrong answer in the last 5 attempts
@@ -28,8 +34,10 @@ A German language learning tool built with plain HTML/JS/CSS. No frameworks.
 
 | File | Description |
 |------|-------------|
-| `index.html` | Landing page with two quiz cards |
+| `index.html` | Landing page with three quiz cards |
 | `vergangenheit.html` | Past tense verb quiz (blue theme) |
 | `praepositionen.html` | Verbs with prepositions quiz (orange theme) |
-| `verben-vergangenheit.js` | 301 verbs with conjugations |
-| `verben-praep.js` | 117 verbs with prepositions data |
+| `nomen.html` | Nouns with articles and plurals quiz (green theme) |
+| `artifacts/verben-vergangenheit.js` | 301 verbs with conjugations |
+| `artifacts/verben-praep.js` | 117 verbs with prepositions data |
+| `artifacts/nomen-artikels-and-plurals.js` | 2979 nouns with articles and plurals |
