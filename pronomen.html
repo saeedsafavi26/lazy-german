@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pronomen</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .header {
+            max-width: 1060px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            font-size: 1.4em;
+            color: #8e44ad;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+
+        .back-link:hover { transform: translateX(-3px); }
+
+        h1 {
+            color: #222;
+            font-size: 1.6em;
+        }
+
+        .tabs {
+            max-width: 1060px;
+            margin: 0 auto 16px;
+            display: flex;
+            gap: 0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            background: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #666;
+        }
+
+        .tab-btn:first-child { border-radius: 10px 0 0 10px; }
+        .tab-btn:last-child { border-radius: 0 10px 10px 0; }
+
+        .tab-btn.active {
+            background: #8e44ad;
+            border-color: #8e44ad;
+            color: #fff;
+        }
+
+        .tab-btn:not(.active):hover {
+            background: #f3e5f5;
+            border-color: #8e44ad;
+            color: #8e44ad;
+        }
+
+        .controls {
+            max-width: 1060px;
+            margin: 0 auto 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 160px;
+            padding: 10px 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #search:focus { border-color: #8e44ad; }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-verify { background: #8e44ad; color: #fff; }
+        .btn-verify:hover { background: #732d91; }
+
+        .btn-random { background: #f0ad4e; color: #fff; }
+        .btn-random:hover { background: #d9963a; }
+
+        .btn-errors { background: #e74c3c; color: #fff; }
+        .btn-errors:hover { background: #c0392b; }
+        .btn-errors.active { background: #962d22; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+
+        .btn-reset { background: #95a5a6; color: #fff; }
+        .btn-reset:hover { background: #7f8c8d; }
+
+        .btn-quiz { background: #2980b9; color: #fff; }
+        .btn-quiz:hover { background: #1f6da0; }
+
+        .filters {
+            max-width: 1060px;
+            margin: 0 auto 12px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 12px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .checkbox-group label:has(input:checked) {
+            border-color: #8e44ad;
+            background: #f3e5f5;
+        }
+
+        .checkbox-group input { display: none; }
+
+        .score-bar {
+            max-width: 1060px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .score-bar .progress-track {
+            flex: 1;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .score-bar .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.4s, background 0.4s;
+            width: 0;
+        }
+
+        .score-bar .stats { white-space: nowrap; }
+
+        .table-wrapper {
+            max-width: 1060px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            background: #8e44ad;
+            color: #fff;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tbody tr { border-bottom: 1px solid #eee; }
+        tbody tr:nth-child(even) { background: #f9f9f9; }
+
+        td { padding: 10px 14px; vertical-align: top; }
+        td:first-child { font-weight: 600; }
+
+        .input-cell { min-width: 130px; }
+
+        .answer-wrapper { position: relative; }
+
+        .answer-wrapper input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        .answer-wrapper input:focus { border-color: #8e44ad; }
+
+        .answer-wrapper input.correct {
+            border-color: #27ae60;
+            background: #eafaf1;
+            color: #1e8449;
+        }
+
+        .answer-wrapper input.wrong {
+            border-color: #e74c3c;
+            background: #fdedec;
+            color: #c0392b;
+        }
+
+        .correction {
+            display: none;
+            margin-top: 4px;
+            font-size: 13px;
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .correction.visible { display: block; }
+
+        .history-dots {
+            display: none;
+            margin-top: 4px;
+            font-size: 0;
+        }
+
+        .history-dots.visible { display: flex; gap: 3px; }
+
+        .history-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .history-dot.correct { background: #27ae60; }
+        .history-dot.wrong { background: #e74c3c; }
+
+        .hinweis-cell { visibility: hidden; }
+        .hinweis-cell.revealed { visibility: visible; }
+
+        .hinweis {
+            display: inline-block;
+            padding: 2px 10px;
+            background: #f3e5f5;
+            color: #8e44ad;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .satz-text {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .satz-text .blank {
+            display: inline-block;
+            min-width: 60px;
+            border-bottom: 2px dashed #8e44ad;
+            margin: 0 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-personal { background: #e8f0fe; color: #2980b9; }
+        .badge-possessiv { background: #f3e5f5; color: #8e44ad; }
+        .badge-nom { background: #eafaf1; color: #27ae60; }
+        .badge-akk { background: #fef0e0; color: #e67e22; }
+        .badge-dat { background: #e8f0fe; color: #4a90d9; }
+        .badge-gen { background: #fdedec; color: #e74c3c; }
+
+        .count { color: #888; }
+
+        .section-hidden { display: none; }
+
+        @media (max-width: 700px) {
+            td, th { padding: 8px 6px; font-size: 13px; }
+            .answer-wrapper input { padding: 6px 8px; font-size: 13px; }
+            button { padding: 8px 12px; font-size: 13px; }
+            .tab-btn { padding: 10px 12px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">&larr;</a>
+        <h1>Personal- und Possessivpronomen</h1>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="tabDeklination">Deklination</button>
+        <button class="tab-btn" id="tabLuecken">Lückensätze</button>
+    </div>
+
+    <!-- ========== DEKLINATION MODE ========== -->
+    <div id="sectionDeklination">
+        <div class="controls">
+            <div class="checkbox-group" id="dekTypFilter">
+                <label><input type="checkbox" value="personal" checked> Personalpronomen</label>
+                <label><input type="checkbox" value="possessiv" checked> Possessivpronomen</label>
+            </div>
+            <button class="btn-verify" id="dekBtnVerify">Überprüfen</button>
+            <button class="btn-reset" id="dekBtnReset">Zurücksetzen</button>
+        </div>
+
+        <div class="score-bar" id="dekScoreBar" style="display:none;">
+            <span class="stats" id="dekStats"></span>
+            <div class="progress-track">
+                <div class="progress-fill" id="dekProgressFill"></div>
+            </div>
+            <span id="dekPercentage"></span>
+        </div>
+
+        <h3 style="max-width:1060px;margin:0 auto 8px;color:#2980b9;font-size:1.1em;" id="dekPersonalTitle">Personalpronomen</h3>
+        <div class="table-wrapper" id="dekPersonalSection">
+            <table>
+                <thead>
+                    <tr>
+                        <th>English</th>
+                        <th>Nominativ</th>
+                        <th>Akkusativ</th>
+                        <th>Dativ</th>
+                    </tr>
+                </thead>
+                <tbody id="dekPersonalTbody"></tbody>
+            </table>
+        </div>
+
+        <h3 style="max-width:1060px;margin:20px auto 8px;color:#8e44ad;font-size:1.1em;" id="dekPossessivTitle">Possessivpronomen</h3>
+
+        <h4 style="max-width:1060px;margin:0 auto 6px;color:#27ae60;font-size:0.95em;" class="dek-poss-subtitle">Nominativ</h4>
+        <div class="table-wrapper dek-poss-table" id="dekPossNomSection">
+            <table>
+                <thead>
+                    <tr>
+                        <th>English</th>
+                        <th>der (m)</th>
+                        <th>das (n)</th>
+                        <th>die (f)</th>
+                        <th>die (pl)</th>
+                    </tr>
+                </thead>
+                <tbody id="dekPossNomTbody"></tbody>
+            </table>
+        </div>
+
+        <h4 style="max-width:1060px;margin:14px auto 6px;color:#e67e22;font-size:0.95em;" class="dek-poss-subtitle">Akkusativ</h4>
+        <div class="table-wrapper dek-poss-table" id="dekPossAkkSection">
+            <table>
+                <thead>
+                    <tr>
+                        <th>English</th>
+                        <th>den (m)</th>
+                        <th>das (n)</th>
+                        <th>die (f)</th>
+                        <th>die (pl)</th>
+                    </tr>
+                </thead>
+                <tbody id="dekPossAkkTbody"></tbody>
+            </table>
+        </div>
+
+        <h4 style="max-width:1060px;margin:14px auto 6px;color:#4a90d9;font-size:0.95em;" class="dek-poss-subtitle">Dativ</h4>
+        <div class="table-wrapper dek-poss-table" id="dekPossDatSection">
+            <table>
+                <thead>
+                    <tr>
+                        <th>English</th>
+                        <th>dem (m)</th>
+                        <th>dem (n)</th>
+                        <th>der (f)</th>
+                        <th>den (pl)</th>
+                    </tr>
+                </thead>
+                <tbody id="dekPossDatTbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ========== LÜCKENSÄTZE MODE ========== -->
+    <div id="sectionLuecken" class="section-hidden">
+        <div class="controls">
+            <input type="text" id="search" placeholder="Suchen...">
+            <button class="btn-quiz" id="btnQuiz">Quiz (10)</button>
+            <button class="btn-random" id="btnRandom">Zufällig</button>
+            <button class="btn-errors" id="btnErrors">Nur Fehler</button>
+            <button class="btn-verify" id="btnVerify">Überprüfen</button>
+            <button class="btn-reset" id="btnReset">Zurücksetzen</button>
+        </div>
+
+        <div class="filters">
+            <div class="checkbox-group" id="typFilter">
+                <label><input type="checkbox" value="personal" checked> Personal</label>
+                <label><input type="checkbox" value="possessiv" checked> Possessiv</label>
+            </div>
+            <div class="checkbox-group" id="kasusFilter">
+                <label><input type="checkbox" value="Nom" checked> Nom</label>
+                <label><input type="checkbox" value="Akk" checked> Akk</label>
+                <label><input type="checkbox" value="Dat" checked> Dat</label>
+            </div>
+            <span class="count" id="count"></span>
+        </div>
+
+        <div class="score-bar" id="scoreBar" style="display:none;">
+            <span class="stats" id="stats"></span>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span id="percentage"></span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Satz</th>
+                        <th>Hinweis</th>
+                        <th>Antwort</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="artifacts/pronomen-data.js"></script>
+    <script src="artifacts/pronomen-saetze.js"></script>
+    <script>
+        // ===== SHARED UTILITIES =====
+        const STORAGE_KEY_DEK = "germanPronomenDekErrors";
+        const STORAGE_KEY_SATZ = "germanPronomenSatzErrors";
+
+        function normalize(str) {
+            return str.trim().replace(/\s+/g, " ");
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function loadHistory(storageKey) {
+            try {
+                const stored = localStorage.getItem(storageKey);
+                if (!stored) return {};
+                const data = JSON.parse(stored);
+                for (const key in data) {
+                    if (typeof data[key] === "number") {
+                        data[key] = Array(Math.min(data[key], 5)).fill(false);
+                    }
+                }
+                return data;
+            } catch { return {}; }
+        }
+
+        function saveHistory(storageKey, history) {
+            localStorage.setItem(storageKey, JSON.stringify(history));
+        }
+
+        function pushResult(history, key, correct) {
+            if (!history[key]) history[key] = [];
+            history[key].push(correct);
+            if (history[key].length > 5) history[key] = history[key].slice(-5);
+        }
+
+        function hasRecentErrors(history, key) {
+            return history[key] && history[key].some(r => !r);
+        }
+
+        function historyDotsHtml(history, key) {
+            const arr = history[key];
+            if (!arr || arr.length === 0) return "";
+            const dots = arr.map(r =>
+                `<span class="history-dot ${r ? "correct" : "wrong"}"></span>`
+            ).join("");
+            return `<div class="history-dots visible">${dots}</div>`;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function showScore(barEl, statsEl, fillEl, pctEl, correct, total) {
+            if (total === 0) return;
+            const pct = Math.round((correct / total) * 100);
+            barEl.style.display = "flex";
+            statsEl.textContent = `${correct} / ${total} richtig`;
+            pctEl.textContent = `${pct}%`;
+            fillEl.style.width = `${pct}%`;
+            fillEl.style.background = pct >= 80 ? "#27ae60" : pct >= 50 ? "#f0ad4e" : "#e74c3c";
+        }
+
+        // ===== TAB SWITCHING =====
+        const tabDek = document.getElementById("tabDeklination");
+        const tabLuecken = document.getElementById("tabLuecken");
+        const sectionDek = document.getElementById("sectionDeklination");
+        const sectionLueckenEl = document.getElementById("sectionLuecken");
+
+        tabDek.addEventListener("click", () => {
+            tabDek.classList.add("active");
+            tabLuecken.classList.remove("active");
+            sectionDek.classList.remove("section-hidden");
+            sectionLueckenEl.classList.add("section-hidden");
+        });
+
+        tabLuecken.addEventListener("click", () => {
+            tabLuecken.classList.add("active");
+            tabDek.classList.remove("active");
+            sectionLueckenEl.classList.remove("section-hidden");
+            sectionDek.classList.add("section-hidden");
+        });
+
+        // ===== DEKLINATION MODE =====
+        const dekPersonalTbody = document.getElementById("dekPersonalTbody");
+        const dekPersonalSection = document.getElementById("dekPersonalSection");
+        const dekPossNomTbody = document.getElementById("dekPossNomTbody");
+        const dekPossAkkTbody = document.getElementById("dekPossAkkTbody");
+        const dekPossDatTbody = document.getElementById("dekPossDatTbody");
+        const dekPossNomSection = document.getElementById("dekPossNomSection");
+        const dekPossAkkSection = document.getElementById("dekPossAkkSection");
+        const dekPossDatSection = document.getElementById("dekPossDatSection");
+        const dekScoreBar = document.getElementById("dekScoreBar");
+        const dekStats = document.getElementById("dekStats");
+        const dekProgressFill = document.getElementById("dekProgressFill");
+        const dekPercentage = document.getElementById("dekPercentage");
+        const dekTypFilter = document.getElementById("dekTypFilter");
+
+        let dekVerified = false;
+
+        function getDekTypFilters() {
+            const checks = dekTypFilter.querySelectorAll("input:checked");
+            return Array.from(checks).map(c => c.value);
+        }
+
+        function renderPossKasusTable(tbodyEl, kasus, idPrefix, history) {
+            const genders = ["m", "n", "f", "pl"];
+            tbodyEl.innerHTML = possessivPronomen.map((p, i) => {
+                const key = "poss_" + p.person + "_" + kasus;
+                const vals = genders.map(g => p[kasus][g]);
+                return `<tr data-key="${escapeHtml(key)}" ${genders.map((g, gi) => `data-${g}="${escapeHtml(vals[gi])}"`).join(" ")}>
+                    <td>${escapeHtml(p.en)}</td>
+                    ${genders.map((g, gi) => `<td class="input-cell"><div class="answer-wrapper">
+                        <input type="text" class="inp-${g}" placeholder="…" autocomplete="off">
+                        <div class="correction" id="corr-${idPrefix}-${g}-${i}"></div>
+                        ${gi === genders.length - 1 ? historyDotsHtml(history, key) : ""}
+                    </div></td>`).join("")}
+                </tr>`;
+            }).join("");
+        }
+
+        function renderDeklination() {
+            dekVerified = false;
+            dekScoreBar.style.display = "none";
+            const types = getDekTypFilters();
+            const history = loadHistory(STORAGE_KEY_DEK);
+
+            const showPersonal = types.includes("personal");
+            const showPossessiv = types.includes("possessiv");
+            dekPersonalSection.style.display = showPersonal ? "" : "none";
+            document.getElementById("dekPersonalTitle").style.display = showPersonal ? "" : "none";
+            document.getElementById("dekPossessivTitle").style.display = showPossessiv ? "" : "none";
+            document.querySelectorAll(".dek-poss-table, .dek-poss-subtitle").forEach(el => el.style.display = showPossessiv ? "" : "none");
+
+            if (showPersonal) {
+                dekPersonalTbody.innerHTML = personalPronomen.map((p, i) => {
+                    const key = "p_" + p.person;
+                    return `<tr data-key="${escapeHtml(key)}" data-nom="${escapeHtml(p.nom)}" data-akk="${escapeHtml(p.akk)}" data-dat="${escapeHtml(p.dat)}">
+                        <td>${escapeHtml(p.en)}</td>
+                        <td class="input-cell"><div class="answer-wrapper">
+                            <input type="text" class="inp-nom" placeholder="Nom…" autocomplete="off">
+                            <div class="correction" id="corr-p-nom-${i}"></div>
+                        </div></td>
+                        <td class="input-cell"><div class="answer-wrapper">
+                            <input type="text" class="inp-akk" placeholder="Akk…" autocomplete="off">
+                            <div class="correction" id="corr-p-akk-${i}"></div>
+                        </div></td>
+                        <td class="input-cell"><div class="answer-wrapper">
+                            <input type="text" class="inp-dat" placeholder="Dat…" autocomplete="off">
+                            <div class="correction" id="corr-p-dat-${i}"></div>
+                            ${historyDotsHtml(history, key)}
+                        </div></td>
+                    </tr>`;
+                }).join("");
+            }
+
+            if (showPossessiv) {
+                renderPossKasusTable(dekPossNomTbody, "nom", "poss-nom", history);
+                renderPossKasusTable(dekPossAkkTbody, "akk", "poss-akk", history);
+                renderPossKasusTable(dekPossDatTbody, "dat", "poss-dat", history);
+            }
+        }
+
+        function verifyTableRows(tb, fields, history, counters) {
+            tb.querySelectorAll("tr").forEach(row => {
+                const key = row.dataset.key;
+                let rowWrong = false;
+                let rowHasInput = false;
+
+                fields.forEach(field => {
+                    const inp = row.querySelector(`.inp-${field}`);
+                    if (!inp) return;
+                    const expected = row.dataset[field];
+                    if (!expected) return;
+                    const corrEl = inp.parentElement.querySelector(".correction");
+                    const val = inp.value.trim();
+
+                    if (!val) return;
+                    rowHasInput = true;
+                    counters.total++;
+
+                    if (normalize(val) === normalize(expected)) {
+                        inp.classList.add("correct");
+                        counters.correct++;
+                    } else {
+                        inp.classList.add("wrong");
+                        corrEl.textContent = "✓ " + expected;
+                        corrEl.classList.add("visible");
+                        rowWrong = true;
+                    }
+                    inp.readOnly = true;
+                });
+
+                if (rowHasInput) {
+                    pushResult(history, key, !rowWrong);
+                }
+            });
+        }
+
+        function verifyDeklination() {
+            if (dekVerified) return;
+            dekVerified = true;
+            const history = loadHistory(STORAGE_KEY_DEK);
+            const counters = { total: 0, correct: 0 };
+
+            if (dekPersonalSection.style.display !== "none") {
+                verifyTableRows(dekPersonalTbody, ["nom", "akk", "dat"], history, counters);
+            }
+
+            if (dekPossNomSection.style.display !== "none") {
+                verifyTableRows(dekPossNomTbody, ["m", "n", "f", "pl"], history, counters);
+                verifyTableRows(dekPossAkkTbody, ["m", "n", "f", "pl"], history, counters);
+                verifyTableRows(dekPossDatTbody, ["m", "n", "f", "pl"], history, counters);
+            }
+
+            saveHistory(STORAGE_KEY_DEK, history);
+            showScore(dekScoreBar, dekStats, dekProgressFill, dekPercentage, counters.correct, counters.total);
+        }
+
+        document.getElementById("dekBtnVerify").addEventListener("click", verifyDeklination);
+        document.getElementById("dekBtnReset").addEventListener("click", renderDeklination);
+        dekTypFilter.addEventListener("change", renderDeklination);
+
+        renderDeklination();
+
+        // ===== LÜCKENSÄTZE MODE =====
+        const tbody = document.getElementById("tbody");
+        const searchInput = document.getElementById("search");
+        const countEl = document.getElementById("count");
+        const scoreBar = document.getElementById("scoreBar");
+        const statsEl = document.getElementById("stats");
+        const progressFill = document.getElementById("progressFill");
+        const percentageEl = document.getElementById("percentage");
+
+        let currentList = [...pronomenSaetze];
+        let errorsOnly = false;
+        let verified = false;
+
+        function satzKey(s) {
+            return s[0] + "|" + s[1];
+        }
+
+        function getSelectedTypes() {
+            return Array.from(document.querySelectorAll("#typFilter input:checked")).map(c => c.value);
+        }
+
+        function getSelectedKasus() {
+            return Array.from(document.querySelectorAll("#kasusFilter input:checked")).map(c => c.value);
+        }
+
+        function getFilteredList() {
+            const q = searchInput.value.toLowerCase();
+            const types = getSelectedTypes();
+            const kasus = getSelectedKasus();
+
+            let base = errorsOnly
+                ? pronomenSaetze.filter(s => hasRecentErrors(loadHistory(STORAGE_KEY_SATZ), satzKey(s)))
+                : currentList;
+
+            return base.filter(s => {
+                if (!types.includes(s[3])) return false;
+                if (!kasus.includes(s[4])) return false;
+                if (q && !s.some(f => f.toLowerCase().includes(q))) return false;
+                return true;
+            });
+        }
+
+        function renderSaetze(list) {
+            verified = false;
+            scoreBar.style.display = "none";
+            const history = loadHistory(STORAGE_KEY_SATZ);
+            countEl.textContent = `${list.length} Sätze`;
+
+            tbody.innerHTML = list.map((s, i) => {
+                const key = satzKey(s);
+                const parts = s[0].split("___");
+                const satzHtml = escapeHtml(parts[0]) + '<span class="blank">&nbsp;</span>' + escapeHtml(parts[1] || "");
+
+                return `<tr data-key="${escapeHtml(key)}" data-answer="${escapeHtml(s[2])}">
+                    <td>${i + 1}</td>
+                    <td class="satz-text">${satzHtml}</td>
+                    <td><span class="hinweis">${escapeHtml(s[1])}</span>
+                        <span class="hinweis-cell"><span class="badge badge-${s[3]}" style="margin-left:4px">${s[3]}</span>
+                        <span class="badge badge-${s[4].toLowerCase()}">${s[4]}</span></span>
+                    </td>
+                    <td class="input-cell">
+                        <div class="answer-wrapper">
+                            <input type="text" class="inp-answer" placeholder="…" autocomplete="off">
+                            <div class="correction" id="corr-satz-${i}"></div>
+                            ${historyDotsHtml(history, key)}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function verifySaetze() {
+            if (verified) return;
+            verified = true;
+            const history = loadHistory(STORAGE_KEY_SATZ);
+            const rows = tbody.querySelectorAll("tr");
+            let total = 0, correct = 0;
+
+            rows.forEach((row, i) => {
+                const key = row.dataset.key;
+                const expected = row.dataset.answer;
+                const inp = row.querySelector(".inp-answer");
+                const corrEl = document.getElementById(`corr-satz-${i}`);
+                const val = inp.value.trim();
+
+                if (!val) return;
+                total++;
+
+                if (normalize(val) === normalize(expected)) {
+                    inp.classList.add("correct");
+                    correct++;
+                    pushResult(history, key, true);
+                } else {
+                    inp.classList.add("wrong");
+                    corrEl.textContent = "✓ " + expected;
+                    corrEl.classList.add("visible");
+                    pushResult(history, key, false);
+                }
+                inp.readOnly = true;
+            });
+
+            saveHistory(STORAGE_KEY_SATZ, history);
+            tbody.querySelectorAll(".hinweis-cell").forEach(td => td.classList.add("revealed"));
+            showScore(scoreBar, statsEl, progressFill, percentageEl, correct, total);
+        }
+
+        function applySatzFilters() { renderSaetze(getFilteredList()); }
+
+        document.getElementById("btnVerify").addEventListener("click", verifySaetze);
+
+        document.getElementById("btnRandom").addEventListener("click", () => {
+            currentList = shuffle(
+                errorsOnly
+                    ? pronomenSaetze.filter(s => hasRecentErrors(loadHistory(STORAGE_KEY_SATZ), satzKey(s)))
+                    : [...pronomenSaetze]
+            );
+            applySatzFilters();
+        });
+
+        document.getElementById("btnErrors").addEventListener("click", () => {
+            const btn = document.getElementById("btnErrors");
+            errorsOnly = !errorsOnly;
+            btn.classList.toggle("active", errorsOnly);
+            if (errorsOnly) {
+                const hist = loadHistory(STORAGE_KEY_SATZ);
+                const errorSaetze = pronomenSaetze.filter(s => hasRecentErrors(hist, satzKey(s)));
+                if (errorSaetze.length === 0) {
+                    btn.classList.remove("active");
+                    errorsOnly = false;
+                    alert("Noch keine Fehler! Übe zuerst einige Sätze.");
+                    return;
+                }
+                currentList = errorSaetze;
+            } else {
+                currentList = [...pronomenSaetze];
+            }
+            searchInput.value = "";
+            applySatzFilters();
+        });
+
+        document.getElementById("btnReset").addEventListener("click", () => {
+            if (errorsOnly) {
+                currentList = pronomenSaetze.filter(s => hasRecentErrors(loadHistory(STORAGE_KEY_SATZ), satzKey(s)));
+            }
+            applySatzFilters();
+        });
+
+        document.getElementById("btnQuiz").addEventListener("click", () => {
+            const pool = getFilteredList();
+            renderSaetze(shuffle(pool).slice(0, 10));
+        });
+
+        searchInput.addEventListener("input", applySatzFilters);
+        document.getElementById("typFilter").addEventListener("change", applySatzFilters);
+        document.getElementById("kasusFilter").addEventListener("change", applySatzFilters);
+
+        renderSaetze(currentList);
+    </script>
+</body>
+</html>
