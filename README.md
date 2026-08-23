@@ -25,6 +25,13 @@ A German language learning tool built with plain HTML/JS/CSS. No frameworks.
 - Nouns without a plural form show "kein Plural" instead of an input field
 - Score bar with percentage
 
+### Pronomen (Pronouns Quiz)
+- Two modes: **Deklination** (fill-in tables) and **Lückensätze** (gap-fill sentences)
+- Deklination mode covers Personalpronomen (Nom/Akk/Dat/Gen) and Possessivpronomen (Nom/Akk/Dat/Gen × m/n/f/pl)
+- Lückensätze mode: fill the blank with the correct pronoun or article
+- Filters: type (Personal/Possessiv/Artikel), case (Nom/Akk/Dat/Gen)
+- Sentence data includes Genitiv: possessive pronouns, definite articles (des/der), and demonstrative pronouns (dieses/dieser)
+
 ### Shared Features (all pages)
 - **Quiz mode** — "Quiz (10)" button picks 10 random items from your current filters for a quick test
 - **Answer history** — last 5 attempts per verb are saved in LocalStorage and shown as colored dots (green = correct, red = wrong)
@@ -34,10 +41,12 @@ A German language learning tool built with plain HTML/JS/CSS. No frameworks.
 
 | File | Description |
 |------|-------------|
-| `index.html` | Landing page with three quiz cards |
+| `index.html` | Landing page with four quiz cards |
 | `vergangenheit.html` | Past tense verb quiz (blue theme) |
 | `praepositionen.html` | Verbs with prepositions quiz (orange theme) |
 | `nomen.html` | Nouns with articles and plurals quiz (green theme) |
+| `pronomen.html` | Pronouns quiz (red theme) |
 | `artifacts/verben-vergangenheit.js` | 301 verbs with conjugations |
 | `artifacts/verben-praep.js` | 117 verbs with prepositions data |
 | `artifacts/nomen-artikels-and-plurals.js` | 2979 nouns with articles and plurals |
+| `artifacts/pronomen-saetze.js` | Gap-fill sentences for pronouns and articles |

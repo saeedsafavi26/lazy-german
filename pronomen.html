@@ -303,6 +303,7 @@
         .badge-akk { background: #fef0e0; color: #e67e22; }
         .badge-dat { background: #e8f0fe; color: #4a90d9; }
         .badge-gen { background: #fdedec; color: #e74c3c; }
+        .badge-artikel { background: #e0f2f1; color: #00897b; }
 
         .count { color: #888; }
 
@@ -355,6 +356,7 @@
                         <th>Nominativ</th>
                         <th>Akkusativ</th>
                         <th>Dativ</th>
+                        <th>Genitiv</th>
                     </tr>
                 </thead>
                 <tbody id="dekPersonalTbody"></tbody>
@@ -410,6 +412,22 @@
                 <tbody id="dekPossDatTbody"></tbody>
             </table>
         </div>
+
+        <h4 style="max-width:1060px;margin:14px auto 6px;color:#e74c3c;font-size:0.95em;" class="dek-poss-subtitle">Genitiv</h4>
+        <div class="table-wrapper dek-poss-table" id="dekPossGenSection">
+            <table>
+                <thead>
+                    <tr>
+                        <th>English</th>
+                        <th>des (m)</th>
+                        <th>des (n)</th>
+                        <th>der (f)</th>
+                        <th>der (pl)</th>
+                    </tr>
+                </thead>
+                <tbody id="dekPossGenTbody"></tbody>
+            </table>
+        </div>
     </div>
 
     <!-- ========== LÜCKENSÄTZE MODE ========== -->
@@ -427,11 +445,13 @@
             <div class="checkbox-group" id="typFilter">
                 <label><input type="checkbox" value="personal" checked> Personal</label>
                 <label><input type="checkbox" value="possessiv" checked> Possessiv</label>
+                <label><input type="checkbox" value="artikel" checked> Artikel</label>
             </div>
             <div class="checkbox-group" id="kasusFilter">
                 <label><input type="checkbox" value="Nom" checked> Nom</label>
                 <label><input type="checkbox" value="Akk" checked> Akk</label>
                 <label><input type="checkbox" value="Dat" checked> Dat</label>
+                <label><input type="checkbox" value="Gen" checked> Gen</label>
             </div>
             <span class="count" id="count"></span>
         </div>
@@ -556,9 +576,11 @@
         const dekPossNomTbody = document.getElementById("dekPossNomTbody");
         const dekPossAkkTbody = document.getElementById("dekPossAkkTbody");
         const dekPossDatTbody = document.getElementById("dekPossDatTbody");
+        const dekPossGenTbody = document.getElementById("dekPossGenTbody");
         const dekPossNomSection = document.getElementById("dekPossNomSection");
         const dekPossAkkSection = document.getElementById("dekPossAkkSection");
         const dekPossDatSection = document.getElementById("dekPossDatSection");
+        const dekPossGenSection = document.getElementById("dekPossGenSection");
         const dekScoreBar = document.getElementById("dekScoreBar");
         const dekStats = document.getElementById("dekStats");
         const dekProgressFill = document.getElementById("dekProgressFill");
@@ -604,7 +626,7 @@
             if (showPersonal) {
                 dekPersonalTbody.innerHTML = personalPronomen.map((p, i) => {
                     const key = "p_" + p.person;
-                    return `<tr data-key="${escapeHtml(key)}" data-nom="${escapeHtml(p.nom)}" data-akk="${escapeHtml(p.akk)}" data-dat="${escapeHtml(p.dat)}">
+                    return `<tr data-key="${escapeHtml(key)}" data-nom="${escapeHtml(p.nom)}" data-akk="${escapeHtml(p.akk)}" data-dat="${escapeHtml(p.dat)}" data-gen="${escapeHtml(p.gen)}">
                         <td>${escapeHtml(p.en)}</td>
                         <td class="input-cell"><div class="answer-wrapper">
                             <input type="text" class="inp-nom" placeholder="Nom…" autocomplete="off">
@@ -617,6 +639,10 @@
                         <td class="input-cell"><div class="answer-wrapper">
                             <input type="text" class="inp-dat" placeholder="Dat…" autocomplete="off">
                             <div class="correction" id="corr-p-dat-${i}"></div>
+                        </div></td>
+                        <td class="input-cell"><div class="answer-wrapper">
+                            <input type="text" class="inp-gen" placeholder="Gen…" autocomplete="off">
+                            <div class="correction" id="corr-p-gen-${i}"></div>
                             ${historyDotsHtml(history, key)}
                         </div></td>
                     </tr>`;
@@ -627,6 +653,7 @@
                 renderPossKasusTable(dekPossNomTbody, "nom", "poss-nom", history);
                 renderPossKasusTable(dekPossAkkTbody, "akk", "poss-akk", history);
                 renderPossKasusTable(dekPossDatTbody, "dat", "poss-dat", history);
+                renderPossKasusTable(dekPossGenTbody, "gen", "poss-gen", history);
             }
         }
 
@@ -673,13 +700,14 @@
             const counters = { total: 0, correct: 0 };
 
             if (dekPersonalSection.style.display !== "none") {
-                verifyTableRows(dekPersonalTbody, ["nom", "akk", "dat"], history, counters);
+                verifyTableRows(dekPersonalTbody, ["nom", "akk", "dat", "gen"], history, counters);
             }
 
             if (dekPossNomSection.style.display !== "none") {
                 verifyTableRows(dekPossNomTbody, ["m", "n", "f", "pl"], history, counters);
                 verifyTableRows(dekPossAkkTbody, ["m", "n", "f", "pl"], history, counters);
                 verifyTableRows(dekPossDatTbody, ["m", "n", "f", "pl"], history, counters);
+                verifyTableRows(dekPossGenTbody, ["m", "n", "f", "pl"], history, counters);
             }
 
             saveHistory(STORAGE_KEY_DEK, history);
