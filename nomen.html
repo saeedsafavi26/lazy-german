@@ -226,9 +226,33 @@
         }
 
         @media (max-width: 700px) {
-            td, th { padding: 8px 6px; font-size: 13px; }
-            .answer-wrapper input { padding: 6px 8px; font-size: 13px; }
-            button { padding: 8px 12px; font-size: 13px; }
+            body { padding: 12px; }
+            h1 { font-size: 1.25em; }
+            .header { gap: 10px; margin-bottom: 12px; }
+
+            .controls { gap: 6px; }
+            #search {
+                min-width: 100%;
+                order: -1;
+                font-size: 16px;
+                padding: 10px 12px;
+            }
+            button {
+                padding: 10px 12px;
+                font-size: 13px;
+                flex: 1 1 auto;
+                min-height: 44px;
+            }
+
+            td, th { padding: 8px 5px; font-size: 12px; }
+            .input-cell { min-width: 110px; }
+            .answer-wrapper input {
+                padding: 8px;
+                font-size: 16px;
+                min-height: 40px;
+            }
+            .correction { font-size: 11px; }
+            .badge { font-size: 10px; padding: 2px 6px; }
         }
     </style>
 </head>

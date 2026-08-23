@@ -332,9 +332,44 @@
         .example-text.visible { color: #555; }
 
         @media (max-width: 700px) {
-            td, th { padding: 8px 6px; font-size: 13px; }
-            .answer-wrapper input { padding: 6px 8px; font-size: 13px; }
-            button { padding: 8px 12px; font-size: 13px; }
+            body { padding: 12px; }
+            h1 { font-size: 1.25em; }
+            .header { gap: 10px; margin-bottom: 12px; }
+
+            .controls { gap: 6px; }
+            #search {
+                min-width: 100%;
+                order: -1;
+                font-size: 16px;
+                padding: 10px 12px;
+            }
+            button {
+                padding: 10px 12px;
+                font-size: 13px;
+                flex: 1 1 auto;
+                min-height: 44px;
+            }
+
+            .filters { gap: 8px; }
+            .filter-group { gap: 4px; }
+            .filter-group > label { font-size: 13px; }
+            .multi-select-toggle { min-height: 40px; font-size: 13px; }
+            .checkbox-group { gap: 4px; }
+            .checkbox-group label {
+                padding: 8px 10px;
+                font-size: 12px;
+                min-height: 40px;
+            }
+
+            td, th { padding: 8px 5px; font-size: 12px; }
+            .input-cell { min-width: 100px; }
+            .answer-wrapper input {
+                padding: 8px;
+                font-size: 16px;
+                min-height: 40px;
+            }
+            .correction { font-size: 11px; }
+            .example-text { font-size: 11px; }
         }
     </style>
 </head>

@@ -310,10 +310,49 @@
         .section-hidden { display: none; }
 
         @media (max-width: 700px) {
-            td, th { padding: 8px 6px; font-size: 13px; }
-            .answer-wrapper input { padding: 6px 8px; font-size: 13px; }
-            button { padding: 8px 12px; font-size: 13px; }
-            .tab-btn { padding: 10px 12px; font-size: 13px; }
+            body { padding: 12px; }
+            h1 { font-size: 1.15em; }
+            .header { gap: 10px; margin-bottom: 12px; }
+
+            .tabs { margin-bottom: 10px; }
+            .tab-btn { padding: 12px 10px; font-size: 14px; min-height: 44px; }
+
+            .controls { gap: 6px; }
+            #search {
+                min-width: 100%;
+                order: -1;
+                font-size: 16px;
+                padding: 10px 12px;
+            }
+            button {
+                padding: 10px 12px;
+                font-size: 13px;
+                flex: 1 1 auto;
+                min-height: 44px;
+            }
+
+            .filters { gap: 8px; }
+            .checkbox-group { gap: 4px; }
+            .checkbox-group label {
+                padding: 8px 10px;
+                font-size: 12px;
+                min-height: 40px;
+            }
+
+            td, th { padding: 8px 5px; font-size: 12px; }
+            .input-cell { min-width: 90px; }
+            .answer-wrapper input {
+                padding: 8px;
+                font-size: 16px;
+                min-height: 40px;
+            }
+            .correction { font-size: 11px; }
+            .badge { font-size: 10px; padding: 2px 6px; }
+            .hinweis { font-size: 11px; padding: 2px 8px; }
+            .satz-text { font-size: 13px; }
+
+            h3 { font-size: 1em !important; }
+            h4.dek-poss-subtitle { font-size: 0.85em !important; }
         }
     </style>
 </head>
